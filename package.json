@@ -1,0 +1,185 @@
+{
+  "name": "git-branch-cleaner",
+  "displayName": "Git Branch Cleaner",
+  "description": "Discover and delete stale local git branches across all repositories in your workspace. Inspired by the IntelliJ Git Branch Cleaner plugin.",
+  "version": "0.1.0",
+  "publisher": "fruitl00p",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fruitl00p/vscode-git-branch-cleaner"
+  },
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "SCM Providers",
+    "Other"
+  ],
+  "keywords": [
+    "git",
+    "branch",
+    "cleanup",
+    "delete",
+    "stale",
+    "merged"
+  ],
+  "activationEvents": [
+    "onCommand:gitBranchCleaner.openView"
+  ],
+  "main": "./out/extension.mjs",
+  "type": "module",
+  "contributes": {
+    "commands": [
+      {
+        "command": "gitBranchCleaner.openView",
+        "title": "Delete Old Branches",
+        "category": "Git Branch Cleaner",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "gitBranchCleaner.refresh",
+        "title": "Refresh",
+        "category": "Git Branch Cleaner",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "gitBranchCleaner.deleteSelected",
+        "title": "Delete Selected Branches",
+        "category": "Git Branch Cleaner",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "gitBranchCleaner.selectAllMerged",
+        "title": "Select All Stale",
+        "category": "Git Branch Cleaner",
+        "icon": "$(check-all)"
+      },
+      {
+        "command": "gitBranchCleaner.deselectAll",
+        "title": "Deselect All",
+        "category": "Git Branch Cleaner",
+        "icon": "$(close-all)"
+      },
+      {
+        "command": "gitBranchCleaner.openSettings",
+        "title": "Settings",
+        "category": "Git Branch Cleaner",
+        "icon": "$(gear)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "gitBranchCleaner",
+          "title": "Git Branch Cleaner",
+          "icon": "$(git-branch)"
+        }
+      ]
+    },
+    "views": {
+      "gitBranchCleaner": [
+        {
+          "id": "gitBranchCleaner.branchTree",
+          "name": "Branches",
+          "type": "tree"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "gitBranchCleaner.deleteSelected",
+          "when": "view == gitBranchCleaner.branchTree",
+          "group": "navigation@1"
+        },
+        {
+          "command": "gitBranchCleaner.refresh",
+          "when": "view == gitBranchCleaner.branchTree",
+          "group": "navigation@2"
+        },
+        {
+          "command": "gitBranchCleaner.selectAllMerged",
+          "when": "view == gitBranchCleaner.branchTree",
+          "group": "1_selection@1"
+        },
+        {
+          "command": "gitBranchCleaner.deselectAll",
+          "when": "view == gitBranchCleaner.branchTree",
+          "group": "1_selection@2"
+        },
+        {
+          "command": "gitBranchCleaner.openSettings",
+          "when": "view == gitBranchCleaner.branchTree",
+          "group": "navigation@3"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Git Branch Cleaner",
+      "properties": {
+        "gitBranchCleaner.protectedBranches": {
+          "type": "array",
+          "default": [
+            "main",
+            "master",
+            "develop",
+            "release"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Branch names that are never shown for deletion."
+        },
+        "gitBranchCleaner.protectedPatterns": {
+          "type": "array",
+          "default": [
+            "release/*",
+            "hotfix/*"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Glob patterns for branches that are never shown for deletion."
+        },
+        "gitBranchCleaner.autoCheckMerged": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically pre-select merged branches for deletion."
+        },
+        "gitBranchCleaner.confirmBeforeDelete": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a confirmation dialog before deleting branches."
+        },
+        "gitBranchCleaner.forceDeleteUnmerged": {
+          "type": "boolean",
+          "default": false,
+          "description": "Use force delete (git branch -D) for unmerged branches. When false, unmerged branches use safe delete (git branch -d) which will fail."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "tsc -p ./ && node esbuild.mjs",
+    "watch": "tsc -watch -p ./",
+    "package": "rm -rf out && node esbuild.mjs --production",
+    "lint": "oxlint src --deny-warnings",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@types/vscode": "^1.95.0",
+    "@vitest/coverage-v8": "^2.1.9",
+    "esbuild": "^0.28.0",
+    "oxlint": "^1.60.0",
+    "typescript": "^5.3.0",
+    "vitest": "^2.0.0"
+  },
+  "dependencies": {
+    "minimatch": "^10.0.0"
+  }
+}
